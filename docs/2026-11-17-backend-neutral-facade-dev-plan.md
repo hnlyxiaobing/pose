@@ -32,7 +32,7 @@
 
 | # | 事实（已实现/缺口/漂移，含细节） | 证据位置（文件+函数/行段） |
 |---|---|---|
-| B1 | 已实现：公开面 = 7 个顶层 `pub fn`、`PoseError` 8 变体（含 `to_repr`）、13 个 `pub(all)` 值类型、1 个私有字段 `pub struct`、1 个 `pub(open) trait`、1 个类型别名；`TfliteAdapter` 8 个方法与 `PoseBackend` impl 均在快照中 | `pkg.generated.mbti` L9–169；`cmd/main/pkg.generated.mbti` |
+| B1 | 已实现：公开面 = 7 个顶层 `pub fn`、`PoseError` 8 变体（含 `to_repr`）、13 个 `pub(all)` 值类型、1 个私有字段 `pub struct`、1 个 `pub(open) trait`、1 个类型别名；`TfliteAdapter` 8 个方法与 `PoseBackend` impl 均在快照中（**2026-12-28 v0.1.2 解冻修订**：`TfliteAdapter` 由「`pub struct` 全 `priv` 字段」改为 MoonBit 原生「默认可见抽象 `struct`」，`.mbti` 导出 `type TfliteAdapter`，字段仍全私有、字面量不可构造，8 个公开方法与 `PoseBackend` impl 签名不变） | `pkg.generated.mbti` L9–169；`cmd/main/pkg.generated.mbti` |
 | B2 | 漂移（API 索引）：README §3 自称自动抽取全部 `pub` 声明行，但遗漏 `pub type FrameId = UInt64`（其余逐条一致） | README.md L30–68 ↔ `pkg.generated.mbti` L161 |
 | B3 | 已实现：8 个错误变体逐个数清且测试显式簿记 **8/8**（每变体均有直接变体名断言用例）；无死变体 | `pose.mbt` L268–277；`pkg.generated.mbti` L25–34；`pose_test.mbt` / `pose_wbtest.mbt` 变体名 Grep |
 | B4 | 已实测：测试 **62/62**（黑盒 40 + 白盒 22）；`#skip` 全仓 0 条；native 目标 62/62、退出 0（附沙箱提示，未复跑） | `moon test` / `moon test --target native` 2026-11-17 实跑；`grep -c '^test "'` = 40 + 22 |
@@ -109,7 +109,7 @@ F# → B# 覆盖：F1→B8；F2→B9；F3→B10；F4→B11；F5→B12；F6→B13
 
 | 灰区 | 判据结论 | 裁决 | 落点（W#） |
 |---|---|---|---|
-| G1 名称含引擎名的 `TfliteAdapter` | 界内：仅三回调编排、零 import、无引擎类型（B13/B15） | 冻结现有签名与语义；归属声明「真实解释器由组合根持有」；外部一致性锁：三回调字节契约进 golden；注释去掉外部模块引用 | W1、W2 |
+| G1 名称含引擎名的 `TfliteAdapter` | 界内：仅三回调编排、零 import、无引擎类型（B13/B15） | 冻结现有公开方法签名与语义（2026-12-28 用户裁决解冻其**类型声明形式**：改为默认可见抽象 `struct` / 导出 `type TfliteAdapter`，公开方法签名与运行时语义不变）；归属声明「真实解释器由组合根持有」；外部一致性锁：三回调字节契约进 golden；注释去掉外部模块引用 | W1、W2 |
 | G2 姿态级 NMS 与通用目标检测 NMS | 界内：以关键点 bbox 去重是解码后处理；类别/anchor NMS 界外 | 冻结现有 `nms`签名；通用化走新函数新类型，旧函数输出不变 | W4（若扩展）、W2（恒等式） |
 | G3 Float16 编码 vs 通用数值转换库 | 界内：作为模型输入编码的一环；独立 f16 工具库界外 | 冻结 `f32_to_f16_bits` 现有 NaN 折叠/下溢语义；新精度策略走新函数防火墙 | W2（性质固化） |
 | G4 ROI crop（申报「后续」/ README 风险） | 界外于现有 API：改变前处理语义，不能改 `letterbox`/`detect` | 冻结 + 新函数新类型防火墙（`RoiRect`/`detect_roi`），旧入口零改动 | W4 |

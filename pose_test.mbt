@@ -1550,3 +1550,20 @@ test "TfliteAdapter: 畸形 ModelSpec 报 InvalidConfig（不 panic）" {
   })
   assert_eq(result_name(r), "InvalidConfig")
 }
+
+///|
+test "TfliteAdapter: 包外抽象类型标注与 &PoseBackend 协变兼容" {
+  let spec = movenet_spec()
+  let config = config_of(spec)
+  let adapter : @pose.TfliteAdapter = @pose.TfliteAdapter::new(
+    tflite_binding_ok(),
+    spec,
+  )
+  let backend : &@pose.PoseBackend = adapter
+  backend.open(config)
+  assert_true(!adapter.used_fallback())
+  let res = @pose.detect(backend, white_image(200, 100), config, 7UL)
+  assert_eq(res.landmarks.length(), 17)
+  assert_eq(kind_name(res.backend), "Tflite")
+  adapter.close()
+}

@@ -136,16 +136,17 @@ pub(all) struct TfliteBinding {
 ///   回退只针对「绑定缺失」（结构性不可用），不掩盖主绑定的运行时调用失败。
 /// - `kind()` 恒为 `BackendKind::Tflite`（诊断标注，不参与调度）。
 ///
-/// 字段全部私有是刻意的状态机封装（实例只能经 `new` / `with_fallback` /
-/// `unavailable` 构造，外部不可直接读写字段），保留公开 `pub struct` 形态以维持
-/// 既有冻结 API 快照不变，故在此单声明上显式豁免 `pub_struct_all_private`。
-#warnings("-pub_struct_all_private")
-pub struct TfliteAdapter {
-  priv primary : TfliteBinding?
-  priv fallback : TfliteBinding?
-  priv spec : ModelSpec
-  priv mut opened : Bool
-  priv mut fallback_used : Bool
+/// 表示与可见性（0.1.2 解冻裁决）：`TfliteAdapter` 是公开的不透明行为对象（状态机），
+/// 而非公开字段记录。采用 MoonBit 默认可见 `struct`（跨包导出为抽象类型
+/// `type TfliteAdapter`），字段天然全部私有、外部不能字面量构造，只能经
+/// `new` / `with_fallback` / `unavailable` 构造，并通过 `PoseBackend` 方法与
+/// `used_fallback` 交互；字段名、回调绑定与可变生命周期状态对组合根完全隐藏。
+struct TfliteAdapter {
+  primary : TfliteBinding?
+  fallback : TfliteBinding?
+  spec : ModelSpec
+  mut opened : Bool
+  mut fallback_used : Bool
 }
 
 ///|

@@ -159,9 +159,7 @@ pub(all) enum TensorDtype {
   Int32
 }
 
-pub struct TfliteAdapter {
-  // private fields
-}
+type TfliteAdapter
 pub fn TfliteAdapter::close(Self) -> Unit raise PoseError
 pub fn TfliteAdapter::infer(Self, Bytes) -> Bytes raise PoseError
 pub fn TfliteAdapter::kind(Self) -> BackendKind

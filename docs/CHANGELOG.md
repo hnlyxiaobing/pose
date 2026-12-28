@@ -119,6 +119,17 @@
 
 ---
 
+## 0.1.2 · 解冻并更正 TfliteAdapter 类型表示为原生不透明抽象类型（2026-12-28）
+
+- **背景复盘**：0.1.1 为保持 `pub struct TfliteAdapter { // private fields }` 快照不变，使用 `#warnings("-pub_struct_all_private")` 局部豁免 E0102。从第一性原理复盘：MoonBit 语言将 `pub struct` 定义为「字段标签公开只读的记录类型」，而将「默认可见 `struct`（不写 `pub`，字段也不写 `priv`）」定义为「跨包表示抽象的默认可见类型」（`.mbti` 导出 `type T`）。`TfliteAdapter` 的语义是**封装生命周期的状态机对象**，根本不应套在「只读记录类型」的壳里——E0102 建议 `removing 'pub' and the field 'priv' modifiers` 的完整含义正是把结构体的 `pub` 和字段的 `priv` **一起去掉**。
+- **解冻改造**：移除 `#warnings` 豁免；`TfliteAdapter` 声明改为 `struct TfliteAdapter`（字段默认私有，去掉字段上冗余的 `priv`，保留内部可变字段的 `mut`）。
+- **公开 API / 快照 diff**：`.mbti` 中 `pub struct TfliteAdapter { // private fields }`（3 行）变为 `type TfliteAdapter`（1 行）；**全部 `pub fn TfliteAdapter::*`（8 个方法）与 `pub impl PoseBackend for TfliteAdapter` 签名零变化**。外部调用方源码 100% 兼容：既有 88 个测试零改动全部通过，可正常构造、读写类型标注为 `TfliteAdapter`、调用方法并传给 `detect`；同时外部读字段或字面量构造会被编译器拒绝（抽象类型非 record）。
+- **测试增量**：+1（黑盒新增「包外抽象类型标注与 `&PoseBackend` 协变兼容」用例，`moon test` 88 → **89/89**，零 `#skip`）。
+- **版本**：`0.1.1` → `0.1.2`（取代同日的 0.1.1；`0.1.1` 行为亦正确，仅类型表示不够地道，无需弃用）。
+- **仓库外申报口径**：不回写；仅记录本仓库 git 实测。
+
+---
+
 <!-- 后续工作包在此追加登记。模板： -->
 <!--
 ## W? · 标题（YYYY-MM-DD）
