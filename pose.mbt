@@ -135,6 +135,11 @@ pub(all) struct TfliteBinding {
 ///   可观测）；两者皆缺则 `BackendFailure("tflite", "backend unavailable...")`。
 ///   回退只针对「绑定缺失」（结构性不可用），不掩盖主绑定的运行时调用失败。
 /// - `kind()` 恒为 `BackendKind::Tflite`（诊断标注，不参与调度）。
+///
+/// 字段全部私有是刻意的状态机封装（实例只能经 `new` / `with_fallback` /
+/// `unavailable` 构造，外部不可直接读写字段），保留公开 `pub struct` 形态以维持
+/// 既有冻结 API 快照不变，故在此单声明上显式豁免 `pub_struct_all_private`。
+#warnings("-pub_struct_all_private")
 pub struct TfliteAdapter {
   priv primary : TfliteBinding?
   priv fallback : TfliteBinding?

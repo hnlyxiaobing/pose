@@ -109,6 +109,16 @@
 
 ---
 
+## 0.1.1 · 消除最新工具链 pub_struct_all_private 告警（2026-12-28）
+
+- **新增 pub 声明**：无（公开 API 零变更）。
+- **快照 diff**：`TfliteAdapter` 的 `.mbti` 接口定义零变化（仍为 `pub struct` + `// private fields`）；仅工具链 `moon info` 统一更新自动生成文件首行注释（`// Generated using moon info...` → `// Generated file...`）。
+- **测试增量**：0（`moon test` 维持 88/88，零 `#skip`）。
+- **要点**：最新工具链（`moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9`）新增 `pub_struct_all_private`（E0102）告警，导致 `moon check --deny-warn` 失败。`TfliteAdapter` 全私有字段是状态机封装的有意设计，去掉 `priv` 会把字段暴露为公开只读/可变字段、去掉 `pub` 或改为 `pub type` 会破坏冻结公开 API，故保留原语义并在该单声明上添加最小作用域的 `#warnings("-pub_struct_all_private")` 显式标注封装意图。`moon.mod` 版本 `0.1.0` → `0.1.1`。
+- **仓库外申报口径**：不回写；仅记录本仓库 git 实测。
+
+---
+
 <!-- 后续工作包在此追加登记。模板： -->
 <!--
 ## W? · 标题（YYYY-MM-DD）
